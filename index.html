@@ -37,7 +37,17 @@ model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transpa
 .panel{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:18px}
 .panel h3{margin:0 0 8px;font:700 17px/1.2 "Space Grotesk",sans-serif}
 label{font-size:14px;font-weight:600}
-.seg{display:flex;gap:6px}.seg button{flex:1}
+.seg{display:flex;gap:6px}.seg button{flex:1 1 0;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:7px 14px;font-weight:500;border-color:var(--line);background:var(--bg)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button[aria-pressed=true]::before{content:"✓ ";font-weight:700}
+.group{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:10px}.ghead h3{margin:0}
+button.ghost{border:0;background:none;padding:6px 4px;min-height:36px;text-decoration:underline;text-underline-offset:3px;font-weight:500;color:var(--mute)}
+.sublabel{margin:4px 0 -2px;font-size:13px;font-weight:600;color:var(--mute)}
+.check span{display:flex;flex-direction:column;line-height:1.3}.check .sub{font-size:13px;color:var(--mute);font-weight:400}
+.panel>.row{flex-wrap:wrap}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 button[aria-pressed=true],button.pri{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.4;cursor:not-allowed}
@@ -48,13 +58,14 @@ button:focus-visible,input:focus-visible,.drop:focus-visible,a:focus-visible{out
 .range output{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .check{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:500;min-height:44px}
 .check input{width:20px;height:20px;accent-color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 170px;white-space:nowrap}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600}
 a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
 .note{font-size:13px;color:var(--mute);margin:0}
 .err{color:#c0392b;font-size:14px;margin:0;display:none}.err.show{display:block}
 .dis{opacity:.45;pointer-events:none}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px){.stage{position:sticky;top:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -65,7 +76,7 @@ a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
 
   <div class="grid">
     <div class="stage" id="stage">
-      <model-viewer id="mv" camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness="0.8"
+      <model-viewer id="mv" camera-controls interaction-prompt="none" touch-action="pan-y" shadow-intensity="1" shadow-softness="0.8"
         ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
         camera-orbit="20deg 80deg auto" alt="A fotóból készült figura">
         <button slot="ar-button" hidden></button>
@@ -96,25 +107,52 @@ a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
         <input type="range" id="relief" min="5" max="100" value="50">
       </div>
 
-      <div>
-        <h3>Mozgás</h3>
-        <div class="seg" id="motion" style="flex-wrap:wrap">
-          <button data-v="none" aria-pressed="true">Nincs</button>
+      <label class="check"><input type="checkbox" id="backfill" checked> <span>Hátoldal kitöltése <span class="sub">zárt, körbejárható figura</span></span></label>
+
+      <section class="group" aria-labelledby="motionTitle">
+        <div class="ghead">
+          <h3 id="motionTitle">Mozgás</h3>
+          <button class="ghost" id="clearMotion">Mind ki</button>
+        </div>
+        <p class="sublabel">Kész jelenetek</p>
+        <div class="chips" id="packs"></div>
+        <p class="note">Egy jelenet egy összerakott, életszerű előadás: test, fej és arc együtt. Utána egyedi mozgásokat is hozzáadhatsz.</p>
+
+        <p class="sublabel" style="margin-top:6px">Egyedi mozgások <span style="font-weight:400">(többet is kiválaszthatsz)</span></p>
+
+        <p class="sublabel">Test</p>
+        <div class="chips" id="motion">
+          <button data-v="idle" aria-pressed="false">Élő tartás</button>
           <button data-v="breathe" aria-pressed="false">Lélegzés</button>
           <button data-v="sway" aria-pressed="false">Ringatózás</button>
           <button data-v="look" aria-pressed="false">Körbenéz</button>
           <button data-v="float" aria-pressed="false">Lebegés</button>
           <button data-v="spin" aria-pressed="false">Forgás</button>
           <button data-v="bounce" aria-pressed="false">Ugrálás</button>
+          <button data-v="squat" aria-pressed="false">Leguggolás</button>
+          <button data-v="bow" aria-pressed="false">Meghajlás</button>
+          <button data-v="nod" aria-pressed="false">Bólintás</button>
         </div>
-        <div class="range" id="motionBox" style="margin-top:10px">
-          <label for="intensity">Mozgás erőssége</label><output id="intensityOut">50%</output>
-          <input type="range" id="intensity" min="5" max="100" value="50">
-        </div>
-        <p class="note" style="margin-top:6px">Androidon az AR-ban is mozog. iPhone-on az AR-nézet a figurát gyakran mozdulatlanul mutatja.</p>
-      </div>
 
-      <label class="check"><input type="checkbox" id="cut" checked> Háttér levágása (embernél, állatnál)</label>
+        <p class="sublabel">Arc</p>
+        <div class="chips" id="face">
+          <button data-v="smile" aria-pressed="false">Mosoly</button>
+          <button data-v="laugh" aria-pressed="false">Nevetés</button>
+          <button data-v="surprise" aria-pressed="false">Meglepődés</button>
+          <button data-v="kiss" aria-pressed="false">Puszi</button>
+          <button data-v="wink" aria-pressed="false">Kacsintás</button>
+          <button data-v="blink" aria-pressed="false">Pislogás</button>
+        </div>
+        <p class="note" id="faceNote">Az arcot az oldal magától megkeresi. Szemből készült, jól látható arcnál működik a legjobban.</p>
+
+        <div class="range" id="motionBox">
+          <label for="intensity">Erősség</label><output id="intensityOut">60%</output>
+          <input type="range" id="intensity" min="5" max="100" value="60">
+        </div>
+        <p class="note">Androidon az AR-ban is mozog. iPhone-on az AR-nézet gyakran mozdulatlan.</p>
+      </section>
+
+      <label class="check"><input type="checkbox" id="cut" checked> <span>Háttér levágása <span class="sub">embernél, állatnál</span></span></label>
 
       <div>
         <label for="height">Valós magasság (cm)</label>
@@ -140,38 +178,343 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 {
   const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
+  const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
   const $ = id => document.getElementById(id);
   const mv = $('mv');
-  const S = { mode: 'flat', src: null, matte: null, depth: null, url: null, motion: 'none', k: 0.5 };
+  const S = { mode: 'flat', src: null, matte: null, depth: null, face: undefined, url: null, sel: new Set(), k: 0.6 };
 
-  // ---------- mozgások: t ∈ [0,1) → helyzet, forgatás, méret ----------
-  const TAU = Math.PI * 2;
-  const MOTIONS = {
-    breathe: { P: () => 4, f: (t, k) => { const s = 0.5 - 0.5 * Math.cos(TAU * t);
-      return { y: 0, ry: 0, rz: 0, sx: 1 + 0.012 * k * s, sy: 1 + 0.02 * k * s, sz: 1 + 0.03 * k * s }; } },
-    sway: { P: () => 3.5, f: (t, k) => ({ y: 0, ry: 0, rz: 0.07 * k * Math.sin(TAU * t), sx: 1, sy: 1, sz: 1 }) },
-    look: { P: () => 6, f: (t, k) => ({ y: 0, ry: 0.55 * k * Math.sin(TAU * t), rz: 0, sx: 1, sy: 1, sz: 1 }) },
-    float: { P: () => 3, f: (t, k, h) => ({ y: h * 0.05 * k * (0.5 - 0.5 * Math.cos(TAU * t)), ry: 0.1 * k * Math.sin(TAU * t), rz: 0, sx: 1, sy: 1, sz: 1 }) },
-    spin: { P: k => 12 - 8 * k, f: t => ({ y: 0, ry: TAU * t, rz: 0, sx: 1, sy: 1, sz: 1 }) },
-    bounce: { P: () => 0.9, f: (t, k, h) => { const j = Math.sin(Math.PI * t), g = Math.pow(1 - j, 6);
-      return { y: h * 0.08 * k * j, ry: 0, rz: 0, sx: 1 + 0.04 * k * g, sy: 1 - 0.06 * k * g, sz: 1 + 0.04 * k * g }; } }
+  // ================================================================
+  //  SAJÁT MOZGÁSOK – kulcsképkockákkal
+  //  Minden kulcs: [idő másodpercben, { értékek }]. Ami kimarad, az 0.
+  //  A kulcsok között az oldal lágy, „emberi” átmenetet számol (lassan indul, lassan áll meg).
+  //  Az utolsó kulcs legyen ugyanaz, mint az első, hogy a mozgás ismétlődjön.
+  //  Test:
+  //    guggol:    0–1   (1 = teljes guggolás terpeszben)
+  //    hajol:     0–1   (1 ≈ 40°-os meghajlás előre, csípőből)
+  //    bolint:   -1–1   (1 ≈ 25° fejbiccentés előre, negatív = hátra)
+  //    fejfordul: -1–1  (1 ≈ 30° fejfordítás, a fejrázáshoz)
+  //    fejdol:   -1–1   (1 ≈ 20° fejdöntés oldalra)
+  //    terpeszB / terpeszJ: 0–1  (a kép bal / jobb oldalán lévő láb kilép oldalra, egyenes lábbal)
+  //    fordul: fok (egész test fordul)   dol: fok (egész test billen)
+  //    emel: cm (felemelkedés)           meret: % (nagyítás, pl. nyújtózás)
+  //  Arc (csak ha az oldal megtalálta az arcot):
+  //    mosoly, nevet, meglep, szomoru, asit (ásítás), puszi, kacsint, pislog: 0–1
+  //  Az „erősség” csúszka minden értéket arányosan szoroz.
+  // ================================================================
+  const KEYED = {
+    // lassú, terpeszes guggolás: súlyáthelyezéssel előbb az egyik, aztán a másik láb lép ki,
+    // lassan leguggol (a talp a helyén marad, a térd kifelé-előre megy), lent megállapodik, feláll, visszalép
+    squat: (() => { const T = { terpeszB: 1, terpeszJ: 1 };
+      return [ [0, {}], [0.5, { dol: -1.4 }], [0.95, { dol: -1.6, terpeszJ: 1 }], [1.35, { dol: 1.4, terpeszJ: 1 }],
+        [1.8, { dol: 1.6, ...T }], [2.2, { ...T }], [2.5, { ...T, guggol: -0.03, emel: 0.3 }],
+        [5.4, { ...T, guggol: 1, hajol: 0.3, bolint: -0.32 }], [5.75, { ...T, guggol: 0.96, hajol: 0.27, bolint: -0.29 }],
+        [6.6, { ...T, guggol: 0.98, hajol: 0.29, bolint: -0.3, fejdol: 0.12 }], [7.3, { ...T, guggol: 0.97, hajol: 0.28, bolint: -0.31, fejdol: -0.06 }],
+        [9.9, { ...T, guggol: 0.02 }], [10.2, { ...T }], [10.6, { ...T, dol: 1.4 }], [11.05, { terpeszJ: 1, dol: 1.6 }],
+        [11.45, { terpeszJ: 1, dol: -1.4 }], [11.9, { dol: -1.2 }], [12.3, {}], [13, {}] ]; })(),
+    bow:   [ [0, {}], [1.2, { hajol: 0.85, bolint: -0.15 }], [1.7, { hajol: 1, bolint: 0.35 }], [2.5, { hajol: 0.95, bolint: 0.3 }],
+             [3.6, { hajol: 0.05, bolint: -0.12 }], [4.1, { bolint: 0.03 }], [4.6, {}], [5.2, {}] ],
+    nod:   [ [0, {}], [0.38, { bolint: 0.9 }], [0.72, { bolint: -0.18 }], [1.05, { bolint: 0.6 }], [1.38, { bolint: -0.08 }],
+             [1.7, { bolint: 0.02 }], [2, {}], [3.4, {}] ],
+    smile: [ [0, {}], [0.9, { mosoly: 1, bolint: 0.06, fejdol: 0.12 }], [2.2, { mosoly: 0.95, bolint: 0.04, fejdol: 0.1 }],
+             [3.1, { mosoly: 1, bolint: 0.06, fejdol: 0.12 }], [4.1, {}], [4.8, {}] ],
+    laugh: [ [0, {}], [0.45, { nevet: 0.9, mosoly: 0.6, bolint: -0.3 }], [0.75, { nevet: 0.7, mosoly: 0.7, bolint: -0.18, dol: 1.5 }],
+             [1.05, { nevet: 1, mosoly: 0.6, bolint: -0.32, dol: -1 }], [1.35, { nevet: 0.75, mosoly: 0.7, bolint: -0.2, dol: 1 }],
+             [1.7, { nevet: 0.95, mosoly: 0.6, bolint: -0.3 }], [2.4, { nevet: 0.4, mosoly: 0.9, bolint: -0.05, fejdol: 0.15 }],
+             [3.3, { mosoly: 0.4 }], [4, {}] ],
+    surprise: [ [0, {}], [0.28, { meglep: 1, bolint: -0.22, emel: 0.6 }], [0.5, { meglep: 0.95, bolint: -0.18 }],
+             [1.9, { meglep: 0.85, bolint: -0.12 }], [2.7, { meglep: 0.1, mosoly: 0.3 }], [3.4, {}] ],
+    kiss:  [ [0, {}], [0.7, { puszi: 1, bolint: 0.15, fejdol: 0.2 }], [1.15, { puszi: 1, bolint: 0.32, fejdol: 0.3 }],
+             [1.35, { puszi: 0.25, mosoly: 0.35, bolint: 0.08, fejdol: 0.25 }], [2.2, { mosoly: 0.85, fejdol: 0.15 }],
+             [3.2, { mosoly: 0.6 }], [4, {}] ],
+    wink:  [ [0, {}], [0.2, { kacsint: 1, mosoly: 0.55, fejdol: 0.25 }], [0.65, { kacsint: 1, mosoly: 0.65, fejdol: 0.25 }],
+             [0.9, { kacsint: 0.1, mosoly: 0.6, fejdol: 0.15 }], [2.2, { mosoly: 0.3 }], [3, {}] ],
+    blink: [ [0, {}], [0.08, { pislog: 1 }], [0.2, {}], [2.6, {}], [2.68, { pislog: 1 }], [2.78, {}], [2.95, { pislog: 0.8 }], [3.08, {}], [4.2, {}] ]
   };
-  function buildClip(name, h) {
-    const m = MOTIONS[S.motion]; if (!m) return null;
-    const P = m.P(S.k), N = 48, times = [], pos = [], quat = [], scl = [];
+
+  // ================================================================
+  //  MOZGÁSCSOMAGOK – kész, összerakott jelenetek
+  //  Itt minden érték saját idővonalat kap: név: [[idő, érték], ...].
+  //  Így a fej, az arc és a test egymástól kicsit elcsúszva mozdul, ettől lesz életszerű.
+  //  A „reteg” azokat az alapmozgásokat adja hozzá, amelyek végig futnak (pl. légzés, pislogás).
+  // ================================================================
+  const PACKS = {
+    hello: { nev: 'Köszönés', P: 6.5, reteg: ['idle'], s: {
+      mosoly: [[0, 0], [0.7, 0.8], [1.5, 1], [5.2, 0.8], [6.3, 0]],
+      hajol: [[0, 0], [0.9, 0], [1.6, 0.45], [2.1, 0.42], [2.9, 0]],
+      bolint: [[0, 0], [1.6, 0.3], [2.3, 0.05], [2.9, -0.08], [3.5, 0.45], [3.85, 0.02], [4.2, 0.25], [4.5, 0], [6.5, 0]],
+      fejdol: [[0, 0], [0.8, 0.25], [2.6, 0.15], [4.6, 0.25], [6.2, 0]],
+      dol: [[0, 0], [1, 1.5], [3, -1], [5, 1], [6.5, 0]] } },
+    joy: { nev: 'Öröm', P: 5, reteg: ['idle'], s: {
+      guggol: [[0, 0], [0.25, 0.28], [0.45, 0], [0.75, 0], [0.95, 0.3], [1.15, 0], [1.5, 0], [1.7, 0.22], [1.95, 0]],
+      emel: [[0, 0], [0.45, 0], [0.6, 15], [0.75, 0], [1.15, 0], [1.32, 18], [1.5, 0]],
+      nevet: [[0, 0], [0.4, 0.6], [0.7, 0.9], [1, 0.7], [1.35, 1], [1.8, 0.8], [2.4, 0.5], [3.2, 0]],
+      mosoly: [[0, 0], [0.3, 0.7], [2, 0.8], [3.4, 1], [4.4, 0.5], [5, 0]],
+      bolint: [[0, 0], [0.6, -0.25], [0.9, -0.05], [1.35, -0.3], [1.7, -0.1], [2.6, 0.1], [3.5, 0]],
+      dol: [[0, 0], [1.3, 3], [1.8, -2], [2.6, 1], [3.5, 0]],
+      fejdol: [[0, 0], [2.2, -0.25], [3.4, 0.2], [4.6, 0]] } },
+    think: { nev: 'Gondolkodás', P: 8, reteg: ['idle'], s: {
+      fejdol: [[0, 0], [1.2, 0.45], [4.2, 0.4], [5, -0.2], [6.2, -0.15], [7.4, 0]],
+      fejfordul: [[0, 0], [1.3, 0.35], [4.2, 0.4], [5.1, -0.3], [6.2, -0.2], [7.4, 0]],
+      bolint: [[0, 0], [1.2, -0.18], [4.2, -0.22], [5.2, -0.1], [5.9, 0.55], [6.2, 0.05], [6.5, 0.3], [6.8, 0]],
+      szomoru: [[0, 0], [1.4, 0.3], [4.3, 0.35], [5, 0]],
+      meglep: [[0, 0], [4.9, 0], [5.3, 0.45], [5.9, 0.1], [6.3, 0]],
+      mosoly: [[0, 0], [5.2, 0], [5.8, 0.9], [7.2, 0.6], [8, 0]],
+      pislog: [[0, 0], [2.6, 0], [2.68, 1], [2.8, 0]],
+      fordul: [[0, 0], [1.5, 6], [4.2, 6], [5.2, -4], [7.4, 0]] } },
+    shy: { nev: 'Szégyenlős', P: 7, reteg: ['idle'], s: {
+      fejdol: [[0, 0], [1, 0.4], [2.6, 0.45], [3.5, 0.2], [4.6, 0.42], [6.4, 0]],
+      bolint: [[0, 0], [1, 0.45], [2.6, 0.5], [3.5, 0.12], [4.6, 0.45], [6.4, 0]],
+      fejfordul: [[0, 0], [1, -0.3], [2.6, -0.35], [3.5, 0.1], [4.6, -0.3], [6.4, 0]],
+      mosoly: [[0, 0], [1.1, 0.55], [2.6, 0.7], [3.5, 1], [4.6, 0.75], [6.5, 0]],
+      dol: [[0, 0], [1, -1.5], [4.6, -1.5], [6.4, 0]],
+      hajol: [[0, 0], [1, 0.08], [4.6, 0.08], [6.4, 0]],
+      pislog: [[0, 0], [2, 0], [2.08, 1], [2.2, 0], [3.9, 0], [3.98, 1], [4.1, 0]] } },
+    yes: { nev: 'Igen!', P: 4, reteg: ['idle'], s: {
+      bolint: [[0, 0], [0.35, 0.7], [0.65, -0.1], [0.95, 0.6], [1.25, -0.08], [1.55, 0.45], [1.85, 0]],
+      mosoly: [[0, 0], [0.5, 0.7], [2.6, 0.8], [3.6, 0]],
+      fejdol: [[0, 0], [0.6, 0.15], [2.8, 0.15], [3.8, 0]] } },
+    no: { nev: 'Nem…', P: 4.2, reteg: ['idle'], s: {
+      fejfordul: [[0, 0], [0.35, 0.6], [0.7, -0.6], [1.05, 0.55], [1.4, -0.45], [1.75, 0.2], [2.05, 0]],
+      szomoru: [[0, 0], [0.5, 0.5], [2.4, 0.5], [3.4, 0]],
+      bolint: [[0, 0], [0.5, 0.1], [2.4, 0.12], [3.2, 0]],
+      pislog: [[0, 0], [2.6, 0], [2.68, 1], [2.8, 0]] } },
+    yawn: { nev: 'Ásítás', P: 7, reteg: ['idle'], s: {
+      asit: [[0, 0], [1.2, 0.5], [2.3, 1], [3.4, 0.95], [4.3, 0]],
+      bolint: [[0, 0], [1.3, -0.2], [2.4, -0.38], [3.4, -0.32], [4.4, 0.12], [5.2, 0]],
+      pislog: [[0, 0], [2, 0.3], [2.6, 0.65], [3.5, 0.6], [4.3, 0.2], [4.8, 1], [4.95, 0.2], [5.3, 0]],
+      meret: [[0, 0], [1.4, 0.6], [2.5, 1.2], [3.5, 1.1], [4.5, 0]],
+      emel: [[0, 0], [2.5, 1], [3.5, 1], [4.5, 0]],
+      fejdol: [[0, 0], [2.5, 0.15], [3.5, 0.15], [4.8, 0]] } },
+    bye: { nev: 'Puszi és szia', P: 5.6, reteg: ['idle'], s: {
+      puszi: [[0, 0], [0.7, 1], [1.15, 1], [1.35, 0.2], [1.6, 0]],
+      bolint: [[0, 0], [0.7, 0.15], [1.15, 0.3], [1.4, 0.08], [3.6, 0], [4.2, 0.3], [4.8, 0.05], [5.6, 0]],
+      fejdol: [[0, 0], [0.7, 0.2], [1.15, 0.3], [3, 0.25], [4.6, 0.1], [5.6, 0]],
+      mosoly: [[0, 0], [1.2, 0], [1.5, 0.5], [2, 0.8], [4.6, 0.6], [5.6, 0]],
+      kacsint: [[0, 0], [2.1, 0], [2.28, 1], [2.7, 1], [2.9, 0]],
+      hajol: [[0, 0], [3.5, 0], [4.2, 0.3], [4.9, 0]] } },
+    wow: { nev: 'Meglepetés, aztán nevetés', P: 5.5, reteg: ['idle'], s: {
+      meglep: [[0, 0], [0.25, 1], [1.4, 0.85], [1.8, 0]],
+      emel: [[0, 0], [0.22, 2.5], [0.5, 0]],
+      nevet: [[0, 0], [1.5, 0], [1.9, 0.9], [2.2, 0.65], [2.5, 1], [2.9, 0.75], [3.5, 0.3], [4, 0]],
+      mosoly: [[0, 0], [1.6, 0], [2, 0.7], [3.5, 0.9], [4.6, 0.5], [5.5, 0]],
+      bolint: [[0, 0], [0.25, -0.3], [1.4, -0.25], [1.9, -0.25], [2.2, -0.12], [2.5, -0.3], [2.9, -0.15], [3.8, 0.05], [4.6, 0]],
+      dol: [[0, 0], [2.2, 2], [2.5, -1], [2.9, 1.5], [3.8, 0]],
+      fejdol: [[0, 0], [3.4, 0], [4, 0.2], [5, 0.1], [5.5, 0]] } },
+    sorry: { nev: 'Bocsánatkérés', P: 6.5, reteg: ['idle'], s: {
+      szomoru: [[0, 0], [1, 0.8], [3.2, 0.9], [4.2, 0.4], [5, 0]],
+      hajol: [[0, 0], [1.2, 0], [2.2, 0.5], [3.3, 0.45], [4.2, 0]],
+      bolint: [[0, 0], [1, 0.2], [2.2, 0.45], [3.3, 0.4], [4.3, 0]],
+      fejdol: [[0, 0], [1, 0.3], [3.3, 0.25], [4.4, 0.25], [5.8, 0]],
+      mosoly: [[0, 0], [4, 0], [4.6, 0.45], [5.6, 0.3], [6.5, 0]] } },
+    dance: { nev: 'Táncikálás', P: 4, reteg: [], fn: (t, k) => {
+      const b = t * 8, half = TAU * b / 2;
+      return { guggol: 0.2 * (0.5 - 0.5 * Math.cos(TAU * b)), dol: 3 * Math.sin(half), fejdol: -0.28 * Math.sin(half),
+        bolint: 0.18 * Math.max(0, Math.sin(TAU * b)), mosoly: 0.85, fordul: 9 * Math.sin(TAU * b / 4),
+        fejfordul: 0.15 * Math.sin(TAU * b / 4 + 1), pislog: pulse(t * 4, 1.6, 0.06) + pulse(t * 4, 3.3, 0.06) }; } }
+  };
+
+  const WNAMES = ['guggol', 'hajol', 'bolint', 'fejfordul', 'fejdol', 'terpeszB', 'terpeszJ', 'mosoly', 'nevet', 'meglep', 'szomoru', 'asit', 'puszi', 'kacsint', 'pislog'];
+  const NB = 7, NW = WNAMES.length, FACE_W = WNAMES.slice(NB);
+  const WI = Object.fromEntries(WNAMES.map((n, i) => [n, i]));
+  const PROPS = [...WNAMES, 'fordul', 'dol', 'emel', 'meret'];
+  const FACE_IDS = ['smile', 'laugh', 'surprise', 'kiss', 'wink', 'blink', 'idle', ...Object.keys(PACKS)];
+
+  const TAU = Math.PI * 2;
+  function pulse(t, at, w) { return Math.max(0, 1 - Math.abs(t - at) / w); }
+  const MOTIONS = {
+    // élő tartás: alig látható légzés, súlyáthelyezés, apró fejmozgás és magától pislogás
+    idle: { P: () => 7, f: (t, k) => { const s = 0.5 - 0.5 * Math.cos(TAU * 2 * t), T = t * 7;
+      const w = new Array(NW).fill(0);
+      w[WI.bolint] = 0.05 * k * Math.sin(TAU * t + 1); w[WI.fejdol] = 0.06 * k * Math.sin(TAU * t + 2.2);
+      w[WI.pislog] = Math.min(1, pulse(T, 2.2, 0.12) + pulse(T, 5.4, 0.12) + 0.8 * pulse(T, 5.75, 0.1));
+      return { rz: 0.012 * k * Math.sin(TAU * t), ry: 0.04 * k * Math.sin(TAU * t + 2),
+        sx: 1 + 0.004 * k * s, sy: 1 + 0.008 * k * s, sz: 1 + 0.015 * k * s, w }; } },
+    breathe: { P: () => 4.2, f: (t, k) => { const s = Math.pow(0.5 - 0.5 * Math.cos(TAU * t), 1.3);
+      return { sx: 1 + 0.008 * k * s, sy: 1 + 0.016 * k * s, sz: 1 + 0.03 * k * s }; } },
+    sway: { P: () => 4, f: (t, k) => { const w = new Array(NW).fill(0); w[WI.fejdol] = -0.15 * k * Math.sin(TAU * t - 0.4);
+      return { rz: 0.06 * k * Math.sin(TAU * t), ry: 0.05 * k * Math.sin(TAU * t - 0.6), w }; } },
+    // körbenéz: a fej fordul jobban, a test csak követi
+    look: { P: () => 7, f: (t, k) => { const a = Math.sin(TAU * t), hold = Math.sign(a) * Math.pow(Math.abs(a), 0.55);
+      const w = new Array(NW).fill(0); w[WI.fejfordul] = 0.8 * k * hold; w[WI.bolint] = 0.1 * k * Math.abs(Math.cos(TAU * t));
+      w[WI.fejdol] = 0.1 * k * hold;
+      return { ry: 0.2 * k * Math.sin(TAU * t - 0.5), w }; } },
+    float: { P: () => 4, f: (t, k, h) => ({ y: h * 0.05 * k * (0.5 - 0.5 * Math.cos(TAU * t)),
+      ry: 0.1 * k * Math.sin(TAU * t), rz: 0.02 * k * Math.sin(TAU * t * 2) }) },
+    spin: { P: k => 12 - 8 * k, f: t => ({ ry: TAU * t }) },
+    bounce: { P: () => 1.4, f: (t, k, h) => {
+      const w = new Array(NW).fill(0); let y = 0, sq = 0;
+      if (t < 0.22) sq = Math.sin(Math.PI * t / 0.22) * 0.35;
+      else if (t < 0.7) { const u = (t - 0.22) / 0.48; y = 4 * u * (1 - u); }
+      else if (t < 0.92) sq = Math.sin(Math.PI * (t - 0.7) / 0.22) * 0.45;
+      w[WI.guggol] = sq * k; w[WI.bolint] = -0.1 * k * Math.sin(Math.PI * Math.min(1, y));
+      return { y: h * 0.1 * k * y, sx: 1 - 0.02 * k * y, sy: 1 + 0.03 * k * y, sz: 1, w }; } }
+  };
+  // lágy átmenet: lassan indul, lassan áll meg (smootherstep)
+  const ease = x => x * x * x * (x * (x * 6 - 15) + 10);
+  function evalKeys(keys, time) {
+    let i = 0; while (i < keys.length - 2 && time > keys[i + 1][0]) i++;
+    const [t0, a] = keys[i], [t1, b] = keys[i + 1];
+    const u = ease(Math.min(1, Math.max(0, (time - t0) / Math.max(1e-6, t1 - t0))));
+    const o = {}; for (const p of PROPS) o[p] = (a[p] || 0) + ((b[p] || 0) - (a[p] || 0)) * u;
+    return o;
+  }
+  function evalTrack(tr, time) {
+    if (time <= tr[0][0]) return tr[0][1];
+    for (let i = 0; i < tr.length - 1; i++) if (time <= tr[i + 1][0]) {
+      const [t0, a] = tr[i], [t1, b] = tr[i + 1]; return a + (b - a) * ease((time - t0) / Math.max(1e-6, t1 - t0)); }
+    return tr[tr.length - 1][1];
+  }
+  const toFrame = (v, k) => { const s = 1 + k * (v.meret || 0) / 100;
+    return { y: k * (v.emel || 0) / 100, ry: k * (v.fordul || 0) * Math.PI / 180, rz: k * (v.dol || 0) * Math.PI / 180,
+      sx: s, sy: s, sz: s, w: WNAMES.map(n => k * (v[n] || 0)) }; };
+  for (const [id, keys] of Object.entries(KEYED)) {
+    const P = keys[keys.length - 1][0];
+    MOTIONS[id] = { P: () => P, f: (t, k) => toFrame(evalKeys(keys, t * P), k) };
+  }
+  for (const [id, pk] of Object.entries(PACKS)) {
+    MOTIONS[id] = { P: () => pk.P, f: (t, k) => {
+      if (pk.fn) return toFrame(pk.fn(t, k), k);
+      const v = {}; for (const [n, tr] of Object.entries(pk.s)) v[n] = evalTrack(tr, t * pk.P);
+      return toFrame(v, k); } };
+  }
+
+  // több mozgás egyszerre: mindegyik egész számú ismétléssel fér bele a közös hosszba
+  function frameAt(ids, T, time, h) {
+    const fr = { y: 0, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1, w: new Array(NW).fill(0) };
+    for (const id of ids) {
+      const m = MOTIONS[id], P = m.P(S.k), per = T / Math.max(1, Math.round(T / P));
+      const v = m.f((time % per) / per, S.k, h);
+      fr.y += v.y || 0; fr.ry += v.ry || 0; fr.rz += v.rz || 0;
+      fr.sx *= v.sx ?? 1; fr.sy *= v.sy ?? 1; fr.sz *= v.sz ?? 1;
+      if (v.w) v.w.forEach((x, i) => { fr.w[i] += x; });
+    }
+    fr.w = fr.w.map(x => Math.max(-1.2, Math.min(1.2, x)));
+    return fr;
+  }
+  function buildClip(h, hasBack, hasFace) {
+    const ids = [...S.sel].filter(id => MOTIONS[id]); if (!ids.length) return null;
+    // a közös hosszt a fő mozgások adják; a háttérréteg (élő tartás) igazodik hozzájuk
+    const main = ids.filter(id => id !== 'idle'), T = Math.max(...(main.length ? main : ids).map(id => MOTIONS[id].P(S.k)));
+    const N = Math.max(60, Math.round(T * 30)), times = [], pos = [], quat = [], scl = [], wb = [], wf = [];
     const e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion();
     for (let i = 0; i <= N; i++) {
-      const t = i / N, v = m.f(t % 1 === 0 && i === N ? 1 : t, S.k, h);
-      times.push(t * P);
-      pos.push(0, v.y, 0);
-      e.set(0, v.ry, v.rz); q.setFromEuler(e); quat.push(q.x, q.y, q.z, q.w);
+      const time = i / N * T, v = frameAt(ids, T, i === N ? 0 : time, h);
+      times.push(time); pos.push(0, v.y, 0);
+      e.set(0, v.ry, v.rz); q.setFromEuler(e);
+      const L4 = quat.length; // ne ugorjon át a kvaternió előjele (különben egyes nézők visszapörögnek)
+      if (L4 && q.x * quat[L4 - 4] + q.y * quat[L4 - 3] + q.z * quat[L4 - 2] + q.w * quat[L4 - 1] < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+      quat.push(q.x, q.y, q.z, q.w);
       scl.push(v.sx, v.sy, v.sz);
+      wb.push(...v.w.slice(0, NB)); wf.push(...v.w);
     }
-    return new THREE.AnimationClip(S.motion, P, [
-      new THREE.VectorKeyframeTrack(name + '.position', times, pos),
-      new THREE.QuaternionKeyframeTrack(name + '.quaternion', times, quat),
-      new THREE.VectorKeyframeTrack(name + '.scale', times, scl)
-    ]);
+    const tracks = [
+      new THREE.VectorKeyframeTrack('figura.position', times, pos),
+      new THREE.QuaternionKeyframeTrack('figura.quaternion', times, quat),
+      new THREE.VectorKeyframeTrack('figura.scale', times, scl),
+      new THREE.NumberKeyframeTrack('test.morphTargetInfluences', times, wb)];
+    if (hasBack) tracks.push(new THREE.NumberKeyframeTrack('hat.morphTargetInfluences', times, wb));
+    if (hasFace) {
+      tracks.push(new THREE.NumberKeyframeTrack('arc.morphTargetInfluences', times, wf));
+      tracks.push(new THREE.NumberKeyframeTrack('szaj.morphTargetInfluences', times, wf));
+    }
+    return new THREE.AnimationClip(ids.join('+'), T, tracks);
+  }
+
+  // ---------- testrész-deformációk (morph targetek) ----------
+  // Álló emberi alakot feltételez: térd ≈ 28%, csípő ≈ 52%, nyak ≈ 85% magasságban; cx a fej közepe.
+  function bodyMorphs(geo, H, cx = 0) {
+    const base = geo.attributes.position, n = base.count;
+    const knee = 0.28 * H, hip = 0.52 * H, neck = 0.85 * H, sep = 0.01 * H;
+    const smin = (p, q, k) => -k * Math.log(Math.exp(-p / k) + Math.exp(-q / k));   // lágy minimum: lekerekített térd
+    const knee2 = 0.25 * H, hip2 = 0.33 * H, drop = hip - hip2;
+    const out = Array.from({ length: NB }, () => new Float32Array(n * 3));
+    const sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    const rot = (arr, i, x, y, z, pivot, ang, soft) => {
+      const r = y - pivot, a = ang * sm((r + soft) / (2 * soft));       // lágy hajlás, nincs törés
+      arr.set([x, pivot + r * Math.cos(a) - z * Math.sin(a), z * Math.cos(a) + r * Math.sin(a)], i * 3);
+    };
+    for (let i = 0; i < n; i++) {
+      const x = base.getX(i), y = base.getY(i), z = base.getZ(i);
+      // melyik lábhoz tartozik a pont: a két láb között gyorsan vált, így a láb nem „hízik” el
+      const side = Math.tanh((x - cx) / sep);
+      if (y < hip) {
+        // guggolás: a talp a helyén marad, a lábszár és a comb egyenes, a térd kifelé és előre megy
+        // (lekerekített sarokkal), a comb rövidül, mert szemből előre mutat
+        const ank = 0.05 * H, a = Math.min(1, Math.max(0, (y - ank) / (knee - ank))), b = Math.min(1, Math.max(0, (hip - y) / (hip - knee)));
+        const bump = smin(a, b, 0.07), fwd = 0.11 * H * smin(a, 0.35 + 0.65 * b, 0.07);
+        const ny = y < knee ? y * knee2 / knee : knee2 + (y - knee) * (hip2 - knee2) / (hip - knee);
+        out[0].set([x + side * 0.08 * H * Math.max(0, bump), ny, z + Math.max(0, fwd)], i * 3);
+      } else out[0].set([x, y - drop, z + 0.0385 * H], i * 3);
+      // terpesz: egyenes láb dől kifelé a csípőből (nyírás), így a talp a padlón marad
+      { const ank = 0.05 * H, prof = Math.min(1, Math.max(0, (hip - y) / (hip - ank))), S = 0.14 * H;
+        out[5].set([x - S * prof * (0.5 - 0.5 * side), y, z], i * 3);
+        out[6].set([x + S * prof * (0.5 + 0.5 * side), y, z], i * 3); }
+      rot(out[1], i, x, y, z, hip, 0.7, 0.04 * H);
+      rot(out[2], i, x, y, z, neck, 0.44, 0.025 * H);
+      // fejfordítás a függőleges tengely körül és fejdöntés oldalra, a nyaknál lágyan elhalva
+      const f = sm((y - neck + 0.02 * H) / (0.05 * H)), dx = x - cx, dy = y - neck;
+      const ay = 0.7 * f, ar = 0.35 * f;
+      out[3].set([cx + dx * Math.cos(ay) + z * Math.sin(ay), y, z * Math.cos(ay) - dx * Math.sin(ay)], i * 3);
+      out[4].set([cx + dx * Math.cos(ar) - dy * Math.sin(ar), neck + dx * Math.sin(ar) + dy * Math.cos(ar), z], i * 3);
+    }
+    return out;
+  }
+
+  // ---------- arcjáték: elmozdulásmezők arcpontok körül ----------
+  // Minden elem: [arcpont-index, dx, dy, dz, szélesség] az arc magasságához mérve.
+  function faceTargets(L, F, mouthC) {
+    const out = i => Math.sign(L[i][0] - mouthC[0]) || 1;
+    const lid = (up, lo, f = 0.92) => [up, (L[lo][0] - L[up][0]) / F * f, (L[lo][1] - L[up][1]) / F * f, 0, 0.032];
+    const right = L[159][0] > L[386][0];
+    const eyeA = [[159, 145], [158, 153], [160, 144]], eyeB = [[386, 374], [385, 380], [387, 373]];
+    const browA = [105, 66, 52, 65], browB = [334, 296, 282, 295];
+    const [wEye, wBrow, wLow, wCheek] = right ? [eyeA, browA, 145, 50] : [eyeB, browB, 374, 280];
+    const corners = (dx, dy, dz, s = 0.07) => [[61, out(61) * dx, dy, dz, s], [291, out(291) * dx, dy, dz, s]];
+    return {
+      mosoly: [...corners(0.045, 0.05, -0.005), [50, 0, 0.022, 0.012, 0.1], [280, 0, 0.022, 0.012, 0.1],
+               [17, 0, 0.006, 0, 0.06], [0, 0, 0.004, 0, 0.05], [145, 0, 0.008, 0, 0.035], [374, 0, 0.008, 0, 0.035]],
+      nevet:  [...corners(0.05, 0.035, -0.005), [14, 0, -0.085, 0, 0.05], [17, 0, -0.095, 0, 0.07], [152, 0, -0.07, 0, 0.15],
+               [13, 0, 0.012, 0, 0.04], [0, 0, 0.01, 0, 0.05], [145, 0, 0.014, 0, 0.04], [374, 0, 0.014, 0, 0.04],
+               [50, 0, 0.025, 0.012, 0.1], [280, 0, 0.025, 0.012, 0.1]],
+      meglep: [...browA.map(i => [i, 0, 0.035, 0, 0.06]), ...browB.map(i => [i, 0, 0.035, 0, 0.06]),
+               [159, 0, 0.012, 0, 0.03], [386, 0, 0.012, 0, 0.03], ...corners(-0.015, 0, 0.004, 0.06),
+               [14, 0, -0.05, 0, 0.045], [17, 0, -0.055, 0, 0.06], [152, 0, -0.035, 0, 0.13]],
+      // szomorú: szájzug le, a szemöldök belső vége fel, alsó ajak kicsit előre
+      szomoru: [...corners(-0.006, -0.035, 0, 0.07), [107, 0, 0.03, 0, 0.04], [55, 0, 0.022, 0, 0.04],
+               [336, 0, 0.03, 0, 0.04], [285, 0, 0.022, 0, 0.04], [17, 0, 0.012, 0.008, 0.05],
+               [159, 0, -0.006, 0, 0.03], [386, 0, -0.006, 0, 0.03]],
+      // ásítás: nagyra nyílt, nem mosolygó száj, felhúzott felső ajak, enyhén felszaladó szemöldök
+      asit:   [[14, 0, -0.13, 0, 0.06], [17, 0, -0.14, 0, 0.08], [152, 0, -0.12, 0, 0.17], ...corners(-0.012, -0.012, 0, 0.07),
+               [13, 0, 0.015, 0, 0.04], [0, 0, 0.012, 0, 0.05], ...[105, 66, 334, 296].map(i => [i, 0, 0.015, 0, 0.06])],
+      puszi:  [...corners(-0.06, 0.004, 0.025, 0.06), [0, 0, -0.008, 0.032, 0.05], [17, 0, 0.01, 0.032, 0.05],
+               [13, 0, 0, 0.028, 0.04], [14, 0, 0, 0.028, 0.04], [50, 0.012, 0, -0.006, 0.07], [280, -0.012, 0, -0.006, 0.07]],
+      kacsint: [...wEye.map(([u, l]) => lid(u, l)), [wLow, 0, 0.014, 0, 0.03], ...wBrow.map(i => [i, 0, -0.018, 0, 0.05]),
+               [wCheek, 0, 0.022, 0.006, 0.08]],
+      pislog: [...[...eyeA, ...eyeB].map(([u, l]) => lid(u, l)), [145, 0, 0.008, 0, 0.03], [374, 0, 0.008, 0, 0.03]]
+    };
+  }
+  // az elmozdulásmező értéke egy pontban
+  function fieldAt(defs, L, F, X, Y) {
+    let dx = 0, dy = 0, dz = 0;
+    for (const [li, ax, ay, az, s] of defs) {
+      const ddx = X - L[li][0], ddy = Y - L[li][1], g = Math.exp(-(ddx * ddx + ddy * ddy) / (2 * (s * F) ** 2));
+      dx += ax * F * g; dy += ay * F * g; dz += az * F * g;
+    }
+    return [dx, dy, dz];
+  }
+  // szájüreg textúra: sötét torok, felül fogsor
+  function mouthTexture() {
+    const c = canvas(64, 64), x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#5a1a1e'); g.addColorStop(0.5, '#2a0709'); g.addColorStop(1, '#4a1418');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    const t = x.createLinearGradient(0, 0, 0, 16); t.addColorStop(0, '#d9d2c4'); t.addColorStop(1, '#efe9dd');
+    x.fillStyle = t; x.beginPath(); x.ellipse(32, 0, 26, 15, 0, 0, Math.PI); x.fill();
+    x.strokeStyle = 'rgba(120,100,90,.35)'; x.lineWidth = 1;
+    for (let i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(32 + i * 7, 0); x.lineTo(32 + i * 6.5, 12 - Math.abs(i) * 1.5); x.stroke(); }
+    const tg = x.createRadialGradient(32, 60, 2, 32, 60, 20); tg.addColorStop(0, '#a5464c'); tg.addColorStop(1, 'rgba(165,70,76,0)');
+    x.fillStyle = tg; x.fillRect(0, 40, 64, 24);
+    return c;
   }
 
   const showErr = m => { $('err').textContent = m; $('err').classList.add('show'); };
@@ -179,7 +522,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
   const hide = () => $('status').classList.remove('show');
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
-  // ---------- transformers.js ----------
+  // ---------- modellek ----------
   let libP = null;
   const lib = () => libP ??= (async () => {
     const t = await import(TJS);
@@ -208,6 +551,14 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
       return await pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { ...opts, device: 'wasm', dtype: 'q8' });
     })(); depthP.catch(() => { depthP = null; }); } return depthP; };
 
+  let faceP = null;
+  const getFaceModel = () => { if (!faceP) { faceP = (async () => {
+      status('Arcfelismerő betöltése…');
+      const { FilesetResolver, FaceLandmarker } = await import(MP);
+      const fs = await FilesetResolver.forVisionTasks(MP + '/wasm');
+      return FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: FACE_MODEL, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 1 });
+    })(); faceP.catch(() => { faceP = null; }); } return faceP; };
+
   // ---------- kép betöltése ----------
   async function loadImage(f) {
     if (!f) return;
@@ -218,14 +569,14 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     const k = Math.min(1, 1024 / Math.max(img.width, img.height));
     const c = canvas(Math.round(img.width * k), Math.round(img.height * k));
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    S.src = c; S.matte = null; S.depth = null;
+    S.src = c; S.matte = null; S.depth = null; S.face = undefined;
     $('thumb').src = c.toDataURL('image/jpeg', 0.8); $('thumb').style.display = 'block';
-    $('dropTitle').textContent = 'Kész a kép'; $('dropSub').textContent = 'Válaszd ki a formát, és nyomd meg a „Figura elkészítése” gombot.';
+    $('dropTitle').textContent = 'Kész a kép'; $('dropSub').textContent = 'Válaszd ki a formát és a mozgásokat, majd nyomd meg a „Figura elkészítése” gombot.';
     $('drop').classList.remove('hide');
     $('make').disabled = false;
   }
 
-  // ---------- maszk és mélység ----------
+  // ---------- maszk, mélység, arc ----------
   async function computeMatte() {
     if (S.matte) return S.matte;
     const { model, proc } = await getMatte();
@@ -253,6 +604,22 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     for (let i = 0; i < W * H; i++) a[i] = px[i * 4];
     return S.depth = a;
   }
+  // arcpontok a forráskép pixeleiben; ha az egész képen nem talál, a figura felső részét nagyítva próbálja
+  async function computeFace(box) {
+    if (S.face !== undefined) return S.face;
+    const fl = await getFaceModel();
+    status('Arc keresése…');
+    const W = S.src.width, H = S.src.height;
+    const toPx = (lm, ox, oy, sw, sh) => lm.map(p => [ox + p.x * sw, oy + p.y * sh]);
+    let r = fl.detect(S.src);
+    if (r.faceLandmarks?.length) return S.face = toPx(r.faceLandmarks[0], 0, 0, W, H);
+    const [x0, y0, cw, ch] = box, hh = Math.round(ch * 0.4), sc = 640 / Math.max(cw, hh);
+    const c = canvas(Math.round(cw * sc), Math.round(hh * sc));
+    c.getContext('2d').drawImage(S.src, x0, y0, cw, hh, 0, 0, c.width, c.height);
+    r = fl.detect(c);
+    if (r.faceLandmarks?.length) return S.face = toPx(r.faceLandmarks[0], x0, y0, cw, hh);
+    return S.face = null;
+  }
 
   function blurArr(arr, W, H, r) {
     const c = canvas(W, H), x = c.getContext('2d'), id = x.createImageData(W, H);
@@ -263,6 +630,8 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     for (let i = 0; i < W * H; i++) out[i] = p[i * 4] / 255;
     return out;
   }
+  const flipWinding = geo => { const ix = geo.index.array;
+    for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } };
 
   // ---------- figura építése ----------
   async function make() {
@@ -270,59 +639,174 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     $('err').classList.remove('show'); $('make').disabled = true;
     try {
       const W = S.src.width, H = S.src.height, N = W * H;
-      const cut = $('cut').checked;
-      const matte = cut ? await computeMatte() : new Uint8Array(N).fill(255);
-      const relief = S.mode === 'relief';
+      const matte = $('cut').checked ? await computeMatte() : new Uint8Array(N).fill(255);
+      const relief = S.mode === 'relief', backfill = $('backfill').checked;
       const depth = relief ? await computeDepth() : null;
-      status('Figura építése…');
 
-      // befoglaló keret a maszk alapján
       let x0 = W, y0 = H, x1 = -1, y1 = -1;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (matte[y * W + x] > 127) {
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       if (x1 < 0) { x0 = 0; y0 = 0; x1 = W - 1; y1 = H - 1; }
       const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
 
-      // textúra átlátszó háttérrel
+      // arc keresése előre, mert az arc helyén a testből lyukat vágunk
+      const wantFace = FACE_IDS.some(v => S.sel.has(v));
+      const Lpx = wantFace ? await computeFace([x0, y0, cw, ch]) : null;
+      if (wantFace) $('faceNote').textContent = Lpx ? 'Megvan az arc. Az arcjáték a kész figurán fut.'
+        : 'Ezen a képen nem találtam arcot, ezért az arcjáték kimarad. Próbáld közelebbi, szemből készült fotóval.';
+      status('Figura építése…');
+
       const tc = canvas(cw, ch), tx = tc.getContext('2d');
       tx.drawImage(S.src, x0, y0, cw, ch, 0, 0, cw, ch);
       const id = tx.getImageData(0, 0, cw, ch);
       for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) id.data[(y * cw + x) * 4 + 3] = matte[(y + y0) * W + x + x0];
       tx.putImageData(id, 0, 0);
+      // színszivárogtatás: az átlátszó képpontok a szomszédos alak színét kapják, így a perem nem lesz háttérszínű „glóriás”
+      { const bl = canvas(cw, ch), bx = bl.getContext('2d'); bx.filter = 'blur(6px)'; bx.drawImage(tc, 0, 0);
+        const bd = bx.getImageData(0, 0, cw, ch).data;
+        for (let i = 0; i < cw * ch; i++) if (id.data[i * 4 + 3] < 200 && bd[i * 4 + 3] > 0) {
+          id.data[i * 4] = bd[i * 4]; id.data[i * 4 + 1] = bd[i * 4 + 1]; id.data[i * 4 + 2] = bd[i * 4 + 2]; }
+        tx.putImageData(id, 0, 0); }
 
-      const hM = Math.max(0.05, (+$('height').value || 180) / 100);
-      const wM = hM * cw / ch;
-      const seg = relief ? 180 : 1;
-      const segX = relief ? Math.max(8, Math.round(seg * Math.min(1, cw / ch))) : 1;
-      const segY = relief ? Math.max(8, Math.round(seg * Math.min(1, ch / cw))) : 1;
-      const geo = new THREE.PlaneGeometry(wM, hM, segX, segY);
-
+      const hM = Math.max(0.05, (+$('height').value || 180) / 100), wM = hM * cw / ch;
+      const toM = (px, py) => [((px - x0) / cw - 0.5) * wM, (1 - (py - y0) / ch) * hM];
+      // a fej közepe (vízszintesen): az arcpontokból, vagy a sziluett tetejéből
+      let headCX = 0;
+      if (Lpx) headCX = toM((Lpx[10][0] + Lpx[152][0]) / 2, 0)[0];
+      else { let sx = 0, c = 0; for (let y = y0; y < y0 + ch * 0.1; y++) for (let x = x0; x <= x1; x++) if (matte[y * W + x] > 127) { sx += x; c++; }
+        if (c) headCX = toM(sx / c, 0)[0]; }
+      let zAt = () => 0;
       if (relief) {
         const soft = blurArr(matte, W, H, 6);
         let dmin = 255, dmax = 0;
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * W + x;
           if (matte[i] > 127) { if (depth[i] < dmin) dmin = depth[i]; if (depth[i] > dmax) dmax = depth[i]; } }
-        const span = Math.max(1, dmax - dmin);
-        const zMax = hM * 0.2 * ($('relief').value / 100);
-        const pos = geo.attributes.position, uv = geo.attributes.uv;
-        for (let i = 0; i < pos.count; i++) {
-          const px = x0 + Math.min(cw - 1, Math.round(uv.getX(i) * (cw - 1)));
-          const py = y0 + Math.min(ch - 1, Math.round((1 - uv.getY(i)) * (ch - 1)));
-          const j = py * W + px;
+        const span = Math.max(1, dmax - dmin), zMax = hM * 0.2 * ($('relief').value / 100);
+        zAt = (px, py) => { const j = Math.min(H - 1, Math.max(0, Math.round(py))) * W + Math.min(W - 1, Math.max(0, Math.round(px)));
           const dn = Math.min(1, Math.max(0, (depth[j] - dmin) / span));
-          const fall = Math.min(1, Math.max(0, (soft[j] - 0.2) / 0.6));
-          pos.setZ(i, dn * zMax * fall * fall * (3 - 2 * fall));
-        }
-        geo.computeVertexNormals();
+          const f = Math.min(1, Math.max(0, (soft[j] - 0.2) / 0.6));
+          return dn * zMax * f * f * (3 - 2 * f); };
       }
+
+      const seg = relief ? 180 : 80;
+      const segX = Math.max(8, Math.round(seg * Math.min(1, cw / ch))), segY = Math.max(8, Math.round(seg * Math.min(1, ch / cw)));
+      const geo = new THREE.PlaneGeometry(wM, hM, segX, segY);
+      { const pos = geo.attributes.position, uv = geo.attributes.uv;
+        for (let i = 0; i < pos.count; i++) pos.setZ(i, zAt(x0 + uv.getX(i) * (cw - 1), y0 + (1 - uv.getY(i)) * (ch - 1))); }
       geo.translate(0, hM / 2, 0);
+      const bgeo = backfill ? geo.clone() : null;     // a hátoldal teljes marad
+      geo.morphAttributes.position = bodyMorphs(geo, hM, headCX).map(a => new THREE.Float32BufferAttribute(a, 3));
 
       const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace;
-      const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
-      const mesh = new THREE.Mesh(geo, mat); mesh.name = 'figura';
-      const scene = new THREE.Scene(); scene.add(mesh);
-      const clip = buildClip('figura', hM);
+      const front = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: backfill ? THREE.FrontSide : THREE.DoubleSide }));
+      // A mozgatott gyökér egy üres csoport; a test, a hátoldal és az arc külön, testvérként lóg rajta,
+      // mert a GLTF-betöltők a szülő morph-súlyait a gyerekekre is ráhúzzák (ettől „rebbent” az arc).
+      front.name = 'test';
+      const root = new THREE.Group(); root.name = 'figura'; root.add(front);
+      const scene = new THREE.Scene(); scene.add(root);
 
+      // hátoldal: tükrözött, laposabb felület elmosott, sötétebb textúrával.
+      // Mindkét felület csak a kifelé néző oldalát rajzolja, így a peremen nem villódznak egymáson.
+      if (backfill) {
+        const bc = canvas(cw, ch), bx = bc.getContext('2d');
+        bx.filter = 'blur(10px) brightness(0.78) saturate(0.85)'; bx.drawImage(tc, 0, 0);
+        const bd = bx.getImageData(0, 0, cw, ch);
+        for (let i = 3; i < bd.data.length; i += 4) bd.data[i] = id.data[i];
+        bx.putImageData(bd, 0, 0);
+        const bp = bgeo.attributes.position;
+        for (let i = 0; i < bp.count; i++) bp.setZ(i, -(relief ? bp.getZ(i) * 0.6 : 0) - 0.001);
+        flipWinding(bgeo);
+        bgeo.morphAttributes.position = bodyMorphs(bgeo, hM, headCX).map(a => new THREE.Float32BufferAttribute(a, 3));
+        const btex = new THREE.CanvasTexture(bc); btex.colorSpace = THREE.SRGBColorSpace;
+        const back = new THREE.Mesh(bgeo, new THREE.MeshBasicMaterial({ map: btex, alphaTest: 0.5 }));
+        back.name = 'hat'; back.updateMorphTargets(); root.add(back);
+      }
+
+      // arcjáték: sűrű „arcfolt” az arc helyén; alatta a testből lyukat vágunk,
+      // így mozgás közben az eredeti, mozdulatlan arc nem villan át rajta.
+      let hasFace = false;
+      if (Lpx) {
+        hasFace = true;
+        let fx0 = Infinity, fy0 = Infinity, fx1 = -Infinity, fy1 = -Infinity;
+        for (const [x, y] of Lpx) { fx0 = Math.min(fx0, x); fy0 = Math.min(fy0, y); fx1 = Math.max(fx1, x); fy1 = Math.max(fy1, y); }
+        const mx = (fx1 - fx0) * 0.3, my = (fy1 - fy0) * 0.3;
+        fx0 = Math.max(x0, fx0 - mx); fx1 = Math.min(x1, fx1 + mx); fy0 = Math.max(y0, fy0 - my); fy1 = Math.min(y1, fy1 + my);
+        const G = 64, vp = [], vu = [], idx = [], edge = [];
+        for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) {
+          const px = fx0 + (fx1 - fx0) * i / G, py = fy0 + (fy1 - fy0) * j / G, [X, Y] = toM(px, py);
+          vp.push(X, Y, zAt(px, py) + 0.003); vu.push((px - x0) / cw, 1 - (py - y0) / ch);
+          const e = Math.min(1, Math.min(i, j, G - i, G - j) / 10); edge.push(e * e * (3 - 2 * e));
+        }
+        for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const a = j * (G + 1) + i, b = a + 1, c = a + G + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+
+        // lyuk a testben: a folt belső része (a mozdulatlan peremsáv alatt marad átfedés)
+        const [hx0, hy1] = toM(fx0 + (fx1 - fx0) * 0.07, fy0 + (fy1 - fy0) * 0.07);
+        const [hx1, hy0] = toM(fx1 - (fx1 - fx0) * 0.07, fy1 - (fy1 - fy0) * 0.07);
+        const P = geo.attributes.position, ix = geo.index.array, keep = [];
+        const inside = v => { const x = P.getX(v), y = P.getY(v); return x > hx0 && x < hx1 && y > hy0 && y < hy1; };
+        for (let i = 0; i < ix.length; i += 3) if (!(inside(ix[i]) && inside(ix[i + 1]) && inside(ix[i + 2]))) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+        geo.setIndex(keep);
+
+        const fgeo = new THREE.BufferGeometry();
+        fgeo.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3));
+        fgeo.setAttribute('uv', new THREE.Float32BufferAttribute(vu, 2));
+        fgeo.setIndex(idx);
+        const L = Lpx.map(([x, y]) => toM(x, y));
+        const F = Math.abs(L[10][1] - L[152][1]) || hM * 0.12;
+        const mouthC = [(L[61][0] + L[291][0]) / 2, (L[61][1] + L[291][1]) / 2];
+        const defs = faceTargets(L, F, mouthC);
+        const n = vp.length / 3, morphs = bodyMorphs(fgeo, hM, headCX);
+        for (const name of FACE_W) {
+          const arr = new Float32Array(vp);
+          for (let v = 0; v < n; v++) {
+            const [dx, dy, dz] = fieldAt(defs[name], L, F, vp[v * 3], vp[v * 3 + 1]);
+            arr[v * 3] += dx * edge[v]; arr[v * 3 + 1] += dy * edge[v]; arr[v * 3 + 2] += dz * edge[v];
+          }
+          morphs.push(arr);
+        }
+        fgeo.morphAttributes.position = morphs.map(a => new THREE.Float32BufferAttribute(a, 3));
+        const faceMesh = new THREE.Mesh(fgeo, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: front.material.side }));
+        faceMesh.name = 'arc'; faceMesh.updateMorphTargets(); root.add(faceMesh);
+
+        // szájüreg: nyugalomban nulla vastag csík az ajkak között; ha a száj kinyílik, kitágul,
+        // és sötét torkot meg fogsort mutat a széthúzott ajak-textúra helyett
+        {
+          const K = 18, cL = L[78] || L[61], cR = L[308] || L[291];
+          const [left, rightC] = cL[0] < cR[0] ? [cL, cR] : [cR, cL];
+          const midY = (L[13][1] + L[14][1]) / 2, midX = (L[13][0] + L[14][0]) / 2;
+          const mp = [], muv = [], mix = [], lipGap = 0.012 * F;
+          for (let i = 0; i <= K; i++) {
+            const s2 = i / K * 2 - 1, u = (s2 + 1) / 2;
+            const X = s2 < 0 ? midX + (midX - left[0]) * s2 : midX + (rightC[0] - midX) * s2;
+            const Y = midY + (s2 < 0 ? left[1] - midY : rightC[1] - midY) * s2 * s2;
+            const px = x0 + (X / wM + 0.5) * cw, py = y0 + (1 - Y / hM) * ch, Z = zAt(px, py) + 0.006;
+            mp.push(X, Y, Z, X, Y, Z); muv.push(u, 1, u, 0);           // felső perem, alsó perem
+          }
+          for (let i = 0; i < K; i++) { const a = i * 2, b = a + 1, c = a + 2, d = a + 3; mix.push(a, b, c, c, b, d); }
+          const mgeo = new THREE.BufferGeometry();
+          mgeo.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3));
+          mgeo.setAttribute('uv', new THREE.Float32BufferAttribute(muv, 2));
+          mgeo.setIndex(mix);
+          const mm = bodyMorphs(mgeo, hM, headCX);
+          for (const name of FACE_W) {
+            const arr = new Float32Array(mp);
+            for (let v = 0; v < mp.length / 3; v++) {
+              const i = v >> 1, s2 = i / K * 2 - 1, upper = (v & 1) === 0, inner = 1 - s2 * s2;
+              const sy = mp[v * 3 + 1] + (upper ? lipGap : -lipGap) * inner;   // a felső/alsó ajak mezőjét követi
+              const [dx, dy, dz] = fieldAt(defs[name], L, F, mp[v * 3], sy);
+              arr[v * 3] += dx; arr[v * 3 + 1] += dy; arr[v * 3 + 2] += dz;
+            }
+            mm.push(arr);
+          }
+          mgeo.morphAttributes.position = mm.map(a => new THREE.Float32BufferAttribute(a, 3));
+          const mtex = new THREE.CanvasTexture(mouthTexture()); mtex.colorSpace = THREE.SRGBColorSpace;
+          const mouth = new THREE.Mesh(mgeo, new THREE.MeshBasicMaterial({ map: mtex, side: front.material.side }));
+          mouth.name = 'szaj'; mouth.updateMorphTargets(); root.add(mouth);
+        }
+      }
+      front.updateMorphTargets();
+
+      const clip = buildClip(hM, backfill, hasFace);
       status('GLB fájl készítése…');
       const buf = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 2048, animations: clip ? [clip] : [] });
       if (S.url) URL.revokeObjectURL(S.url);
@@ -349,7 +833,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
   // ---------- vezérlők ----------
   const notes = { flat: 'Szemből tökéletes, oldalról látszik, hogy lapos. Gyors.',
-    relief: 'Körbesétálva kb. ±30 fokig térhatású. Az első futásnál egy mélységmodellt is letölt.' };
+    relief: 'Körbesétálva térhatású, a hátoldal is ki van töltve. Az első futásnál egy mélységmodellt is letölt.' };
   const setMode = m => { S.mode = m;
     for (const b of $('mode').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === m);
     $('modeNote').textContent = notes[m]; $('reliefBox').classList.toggle('dis', m !== 'relief'); };
@@ -357,16 +841,22 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
   setMode('flat');
   $('relief').addEventListener('input', e => { $('reliefOut').textContent = e.target.value + '%'; });
 
-  // mozgás váltásakor a kész figura újraépül (a modelleket nem futtatja újra)
   let rebuildT = null;
   const rebuild = () => { clearTimeout(rebuildT); if (S.url && !$('make').disabled) rebuildT = setTimeout(make, 250); };
-  const setMotion = m => { S.motion = m;
-    for (const b of $('motion').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === m);
-    $('motionBox').classList.toggle('dis', m === 'none'); };
-  for (const b of $('motion').querySelectorAll('button')) b.addEventListener('click', () => { setMotion(b.dataset.v); rebuild(); });
-  setMotion('none');
+  $('packs').innerHTML = Object.entries(PACKS).map(([id, p]) => `<button data-v="${id}" data-pack="1" aria-pressed="false">${p.nev}</button>`).join('');
+  const allBtns = () => [...$('packs').querySelectorAll('button'), ...$('motion').querySelectorAll('button'), ...$('face').querySelectorAll('button')];
+  const syncBtns = () => { for (const b of allBtns()) b.setAttribute('aria-pressed', S.sel.has(b.dataset.v));
+    $('motionBox').classList.toggle('dis', !S.sel.size); };
+  for (const b of allBtns()) b.addEventListener('click', () => {
+    const v = b.dataset.v;
+    if (b.dataset.pack) S.sel = S.sel.has(v) ? new Set() : new Set([v, ...PACKS[v].reteg]);   // jelenet: tiszta lappal indul
+    else S.sel.has(v) ? S.sel.delete(v) : S.sel.add(v);
+    syncBtns(); rebuild(); });
+  $('clearMotion').addEventListener('click', () => { S.sel.clear(); syncBtns(); rebuild(); });
+  syncBtns();
   $('intensity').addEventListener('input', e => { S.k = e.target.value / 100; $('intensityOut').textContent = e.target.value + '%'; });
   $('intensity').addEventListener('change', rebuild);
+  $('backfill').addEventListener('change', rebuild);
   $('make').addEventListener('click', make);
   $('ar').addEventListener('click', () => mv.activateAR());
 
